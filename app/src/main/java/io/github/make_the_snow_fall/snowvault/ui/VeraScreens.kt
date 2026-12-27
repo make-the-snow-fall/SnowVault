@@ -193,7 +193,15 @@ private fun HomeScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(stringResource(selectedPage.titleRes), style = MaterialTheme.typography.headlineSmall) },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (selectedPage == HomeDestination.CONTAINERS && state.containers.isNotEmpty()) {
+                        VaultMark(Modifier.size(38.dp))
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Text(stringResource(selectedPage.titleRes), style = MaterialTheme.typography.headlineSmall)
+                }
+            },
             windowInsets = WindowInsets(0, 0, 0, 0),
             actions = {
                 if (selectedPage == HomeDestination.CONTAINERS) {
@@ -565,13 +573,17 @@ private fun MountedVolumesCard(state: UiState, viewModel: VeraViewModel) {
 }
 
 @Composable
-private fun EmptyLibrary(icon: ImageVector, title: Int, hint: Int) {
+private fun EmptyLibrary(icon: ImageVector?, title: Int, hint: Int) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Icon(icon, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+        if (icon == null) {
+            VaultMark(Modifier.size(112.dp))
+        } else {
+            Icon(icon, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+        }
         Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
         Text(
             stringResource(hint), textAlign = TextAlign.Center,
@@ -650,7 +662,7 @@ private fun ContainersPage(
             )
         }
         if (state.containers.isEmpty()) {
-            item { EmptyLibrary(Icons.Outlined.Lock, R.string.empty_title, R.string.no_containers) }
+            item { EmptyLibrary(null, R.string.empty_title, R.string.no_containers) }
         } else {
             items(state.containers, key = { it.absolutePath }) { file ->
                 ContainerRow(
@@ -1662,7 +1674,7 @@ private fun ContainerActionsPreview() {
     ComponentPreview {
         Column {
             ContainerActions(true, {}, {}, {})
-            EmptyLibrary(Icons.Outlined.Lock, R.string.empty_title, R.string.no_containers)
+            EmptyLibrary(null, R.string.empty_title, R.string.no_containers)
         }
     }
 }
