@@ -109,7 +109,7 @@
     <string name="filesystem_capacity">%1$s · 容量 %2$s</string>
     <string name="filesystem_readonly_notice">当前卷已禁用写入。请检查只读设置；若 NTFS 因 Windows 休眠或未安全弹出而只读，请在 Windows 正常关机或安全弹出后重新打开。</string>
     <string name="volume_size_sector">卷大小 %1$s · 扇区 %2$d 字节</string>
-    <string name="saf_provider_status">已向 SAF 提供当前卷。可点下方按钮打开系统文件界面；卷关闭后访问会结束。部分 MIUI 文件管理器可能不显示第三方 SAF 卷。</string>
+    <string name="saf_provider_status">已向 SAF 提供当前卷。可点下方按钮打开系统文件界面；卷关闭后访问会结束。部分第三方 Android 系统界面可能导致文件管理器不显示 SAF 卷。</string>
     <string name="browse_volume_in_system_picker">用系统文件界面浏览此卷</string>
     <string name="new_folder">新建目录</string>
     <string name="import_file">导入文件</string>
@@ -126,6 +126,7 @@
     <string name="language_title">应用语言</string>
     <string name="language_follow_system">跟随系统</string>
     <string name="language_simplified_chinese">简体中文</string>
+    <string name="language_traditional_chinese">繁體中文</string>
     <string name="language_english">English</string>
 
     <string name="busy_mounting">正在挂载</string>
@@ -213,7 +214,7 @@
     <string name="retry_root_cleanup">重试清理</string>
     <string name="pin_done">已添加到桌面</string>
     <string name="pin_settings">桌面快捷方式权限</string>
-    <string name="pin_miui">请允许 SnowVault 创建桌面快捷方式，返回后确认添加。</string>
+    <string name="pin_permission_hint">请允许 SnowVault 创建桌面快捷方式，返回后确认添加。</string>
     <string name="storage_group">卷访问</string>
     <string name="advanced_group">高级与诊断</string>
     <string name="short_create">新建</string>

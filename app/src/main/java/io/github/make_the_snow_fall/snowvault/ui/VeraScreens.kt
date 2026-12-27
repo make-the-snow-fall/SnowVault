@@ -103,6 +103,7 @@ private data class AppLanguageOption(val languageTag: String, val labelRes: Int)
 private val supportedAppLanguages = listOf(
     AppLanguageOption("", R.string.language_follow_system),
     AppLanguageOption("zh-CN", R.string.language_simplified_chinese),
+    AppLanguageOption("zh-Hant", R.string.language_traditional_chinese),
     AppLanguageOption("en", R.string.language_english)
 )
 
@@ -457,13 +458,21 @@ private fun LanguagePreferenceCard() {
         option.languageTag to stringResource(option.labelRes)
     }
     val currentTag = AppLanguageManager.currentLanguageTag(context)
-    val selectedTag = when {
-        currentTag.isBlank() -> ""
-        else -> supportedAppLanguages.firstOrNull { option ->
-            option.languageTag.isNotBlank() &&
-                Locale.forLanguageTag(option.languageTag).language ==
-                Locale.forLanguageTag(currentTag).language
-        }?.languageTag ?: ""
+    val selectedTag = if (currentTag.isBlank()) {
+        ""
+    } else {
+        // Resolve regional tags such as zh-TW and zh-HK to their writing system.
+        val current = android.icu.util.ULocale.addLikelySubtags(
+            android.icu.util.ULocale.forLanguageTag(currentTag)
+        )
+        supportedAppLanguages.firstOrNull { it.languageTag.equals(currentTag, ignoreCase = true) }
+            ?.languageTag ?: supportedAppLanguages.firstOrNull { option ->
+                if (option.languageTag.isEmpty()) return@firstOrNull false
+                val candidate = android.icu.util.ULocale.addLikelySubtags(
+                    android.icu.util.ULocale.forLanguageTag(option.languageTag)
+                )
+                candidate.language == current.language && candidate.script == current.script
+            }?.languageTag.orEmpty()
     }
     val selectedLabel = options.first { it.first == selectedTag }.second
 
@@ -1668,6 +1677,7 @@ private fun OpenContainerDialogPreview() {
 }
 
 @Preview(name = "Containers · English", group = "Screens", locale = "en", widthDp = 360)
+@Preview(name = "Containers · 繁體中文", group = "Screens", locale = "zh-rTW", widthDp = 360)
 @Preview(name = "Containers · 简体中文", group = "Screens", locale = "zh-rCN", widthDp = 360)
 @Composable
 private fun ContainerActionsPreview() {

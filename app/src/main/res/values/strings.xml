@@ -109,7 +109,7 @@
     <string name="filesystem_capacity">%1$s · Capacity %2$s</string>
     <string name="filesystem_readonly_notice">Writes are disabled for this volume. Check the read-only setting; if NTFS forced read-only, shut Windows down fully or eject the drive safely before reopening.</string>
     <string name="volume_size_sector">Volume size %1$s · Sector %2$d bytes</string>
-    <string name="saf_provider_status">This unlocked volume is available through SAF. Use the button below to open the system file picker. Access ends when the volume closes. Some MIUI file managers may hide third-party SAF sources.</string>
+    <string name="saf_provider_status">This unlocked volume is available through SAF. Use the button below to open the system file picker. Access ends when the volume closes. Some third-party Android interfaces may hide SAF sources in the system file manager.</string>
     <string name="browse_volume_in_system_picker">Browse this volume in the system file picker</string>
     <string name="new_folder">New folder</string>
     <string name="import_file">Import file</string>
@@ -126,6 +126,7 @@
     <string name="language_title">App language</string>
     <string name="language_follow_system">Follow system</string>
     <string name="language_simplified_chinese">简体中文</string>
+    <string name="language_traditional_chinese">繁體中文</string>
     <string name="language_english">English</string>
 
     <string name="busy_mounting">Mounting</string>
@@ -213,7 +214,7 @@
     <string name="retry_root_cleanup">Retry cleanup</string>
     <string name="pin_done">Added to home screen</string>
     <string name="pin_settings">Shortcut permissions</string>
-    <string name="pin_miui">Allow Home screen shortcuts for SnowVault, then return to confirm.</string>
+    <string name="pin_permission_hint">Allow Home screen shortcuts for SnowVault, then return to confirm.</string>
     <string name="storage_group">Volume access</string>
     <string name="advanced_group">Advanced &amp; diagnostics</string>
     <string name="short_create">New</string>

@@ -21,6 +21,8 @@ SnowVault is an independent Android app for creating and browsing VeraCrypt volu
 - NTFS volumes left hibernated or unclean by Windows open read-only. EFS-encrypted files and writes to compressed NTFS files are unsupported.
 - Hardware-acceleration status, ARMv8.2 SHA-512 self-test and fallback, optional parallel KDF, and a user-space read-only setting.
 
+- Follow the system language or choose English, Simplified Chinese, or Traditional Chinese in Settings.
+
 ## Architecture
 
 ~~~mermaid
@@ -128,7 +130,7 @@ Run JVM unit tests with:
 ## Current limitations
 
 - SAF direct open requires a document provider that offers a seekable file descriptor; providers that do not support random access require importing a local copy. Read-write mode also requires provider write access; the user-space read-only setting opens the document read-only. SAF documents are browsed in-app and cannot use Root mounting.
-- The DocumentsProvider exposes only the active user-space volume and withdraws its root when that volume closes. The Browser screen can open the system SAF tree picker at that volume; Xiaomi's built-in file manager may still hide third-party roots.
+- The DocumentsProvider exposes only the active user-space volume and withdraws its root when that volume closes. The Browser screen can open the system SAF tree picker at that volume; some third-party Android interfaces may hide SAF sources in the system file manager.
 - Root mounting supports only volumes representable by a single dm-crypt cipher; cascaded ciphers are unsupported.
 - Root mounts are read-write.
 - NTFS is handled by bundled libntfs-3g in user space. Volumes left hibernated or unclean by Windows open read-only; EFS-encrypted files and writes to compressed files are unsupported.

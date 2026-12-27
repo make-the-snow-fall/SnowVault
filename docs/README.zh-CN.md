@@ -21,6 +21,8 @@ SnowVault 是一款独立的 Android VeraCrypt 容器创建与浏览应用。界
 - Windows 休眠或异常断开后的 NTFS 卷会以只读方式打开；不支持 EFS 加密文件，也不支持写入 NTFS 压缩文件。
 - 显示硬件加速状态；包含 ARMv8.2 SHA-512 自检与回退、可选并行 KDF，以及用户态只读设置。
 
+- 可在设置中选择跟随系统、英语、简体中文或繁体中文。
+
 ## 架构
 
 ~~~mermaid
@@ -128,7 +130,7 @@ adb -s <serial> install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 ## 当前限制
 
 - SAF 直接打开要求文件提供方支持可随机访问的文件描述符；不支持随机访问的提供方需要先导入本地副本。读写模式还要求提供方允许写入；用户态只读设置会以只读方式打开。SAF 文档在应用内浏览，不能使用 Root 挂载。
-- DocumentsProvider 仅暴露当前已解锁的用户态卷，关闭卷后入口会消失。浏览页按钮可打开系统 SAF 目录选择界面并定位到当前卷；小米自带文件管理器仍可能不显示第三方 provider。
+- DocumentsProvider 仅暴露当前已解锁的用户态卷，关闭卷后入口会消失。浏览页按钮可打开系统 SAF 目录选择界面并定位到当前卷；部分第三方 Android 系统界面可能导致文件管理器不显示 SAF 卷。
 - Root 挂载仅支持可由单个 dm-crypt 算法表示的卷，不支持多算法级联。
 - Root 挂载为读写模式。
 - NTFS 由内置 libntfs-3g 在用户态处理。Windows 休眠或异常断开后的卷会以只读方式打开；不支持 EFS 加密文件和写入压缩文件。

@@ -80,7 +80,7 @@ internal fun SystemFilesSettings() {
             try {
                 awaitingSettings = true
                 permissions.launch(intent)
-                if (intent == editor) Toast.makeText(context, R.string.pin_miui, Toast.LENGTH_LONG).show()
+                if (intent == editor) Toast.makeText(context, R.string.pin_permission_hint, Toast.LENGTH_LONG).show()
                 return
             } catch (_: ActivityNotFoundException) {
                 awaitingSettings = false

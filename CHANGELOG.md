@@ -13,7 +13,7 @@ SimpleCrypt is now **SnowVault**. We changed the Android application ID from `co
 
 - **Containers** opens first, followed by **Mount** and **Settings**. The container list shows its local directory. Tap a file to open it, or use the overflow menu for other actions.
 - Long-press a local container to rename it, export an encrypted copy, change its password, or confirm deletion. Password changes require a standard container with a backup header and enough space for a temporary copy. SnowVault checks both headers with the new password before replacing the original. Existing backups retain their previous password.
-- Settings now groups system Files, language, and volume access above advanced diagnostics. You can request a home screen shortcut to Android Files. Xiaomi, Redmi, and POCO devices may prompt for additional permission.
+- Settings now groups system Files, language, and volume access above advanced diagnostics. You can request a home screen shortcut to Android Files. Some third-party Android interfaces may require extra permission to add home screen shortcuts.
 - Root unmount failures keep a retry entry. Incomplete exports report an error. Failed mounts and first directory reads release the pending session. Native mounting stops when the volume device is missing.
 
 ## 简体中文
@@ -29,7 +29,7 @@ SimpleCrypt 现已更名为 **SnowVault**。包名从 `com.simple.crypt` 改为 
 
 - 默认进入“容器”页，底部依次为容器、挂载和设置。列表显示本地容器路径，文件可点按打开，更多操作收进菜单。
 - 长按本地容器可重命名、导出完整加密副本、修改密码或确认删除。改密支持带备份卷头的普通容器，需要预留一份副本的空间。新版验证新密码能打开主卷头和备份卷头后才替换原文件，既有备份仍使用旧密码。
-- 设置页将系统文件、语言和卷访问放在前面，高级诊断可展开。支持申请将系统文件管理器固定到桌面，小米、Redmi 和 POCO 设备可能需要额外授权。
+- 设置页将系统文件、语言和卷访问放在前面，高级诊断可展开。支持申请将系统文件管理器固定到桌面，部分第三方 Android 系统界面可能需要额外授权才能添加桌面快捷方式。
 - Root 卸载失败后保留重试入口，导出提前结束时提示错误，挂载或首次列目录失败后释放待打开的会话，原生层检测到设备为空时立即返回。
 
 ## Downloads / 下载
