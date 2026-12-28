@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import io.github.make_the_snow_fall.snowvault.diagnostics.AppLog
 import io.github.make_the_snow_fall.snowvault.ui.VeraApp
 import io.github.make_the_snow_fall.snowvault.ui.theme.VeraTheme
 
@@ -15,6 +16,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppLog.initialize(applicationContext)
+        AppLog.record("app_started")
         enableEdgeToEdge()
         setContent {
             VeraTheme {

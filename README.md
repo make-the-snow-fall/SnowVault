@@ -22,6 +22,8 @@ SnowVault is an independent Android app for creating and browsing VeraCrypt volu
 - Hardware-acceleration status, ARMv8.2 SHA-512 self-test and fallback, optional parallel KDF, and a user-space read-only setting.
 
 - Follow the system language or choose English, Simplified Chinese, or Traditional Chinese in Settings.
+- Check GitHub Releases automatically for stable or preview updates, open a newer release on GitHub, and read the current version changelog in Settings.
+- Opt in to local diagnostic logs in Advanced & diagnostics. Export or delete them from Settings. Disabling collection deletes existing logs. Logs contain operation states and exception types only; they are not uploaded automatically.
 
 ## Architecture
 
@@ -78,6 +80,8 @@ Important limitations:
 │       │   ├── java/io/github/make_the_snow_fall/snowvault/
 │       │   │   ├── MainActivity.kt
 │       │   │   ├── ui/              # Compose screens, ViewModel, theme
+│       │   │   ├── diagnostics/     # Opt-in local logs
+│       │   │   ├── updates/         # GitHub Release checks
 │       │   │   ├── vc/              # Native API, sessions, models, container store
 │       │   │   └── usb/             # USB BOT/SCSI, block device, partition table
 │       │   ├── cpp/                 # JNI, VeraCrypt bridge, filesystems, Root mount

@@ -1,3 +1,23 @@
+# SnowVault v0.3.0-beta.1 · Public Preview
+
+## Changes since v0.2.0
+
+- Added an opt-in local diagnostics log. It records operation state and exception types without passwords, paths, or volume names. Logs are kept in private no-backup storage, rotated at 256 KiB, and can be exported or deleted from Settings. Disabling collection deletes stored logs.
+- Added automatic GitHub Release checks at most once every 24 hours. Settings can follow stable releases only or include previews, check immediately, and open a newer release on GitHub.
+- Added a current-version changelog in Settings.
+- Added Traditional Chinese localization and refined the flat snowflake vault icon.
+- Aligned the Android version name and code with the next preview, `0.3.0-beta.1` and `2`.
+
+## 简体中文
+
+- 新增可选择开启的本地诊断日志，仅记录操作状态和异常类型，不记录密码、路径或卷名。日志保存在不参与备份的应用私有目录中，达到 256 KiB 后轮转，可在设置中导出或删除。关闭收集会删除已存日志。
+- 新增 GitHub Release 自动检查，每 24 小时最多执行一次。设置中可选择仅稳定版或包含预览版，可立即检查，并跳转到新版本的 GitHub 页面。
+- 设置中可查看当前版本更新日志。
+- 增加繁体中文翻译，调整了扁平化雪花保险箱图标。
+- Android 版本号调整为 `0.3.0-beta.1`，版本代码为 `2`。
+
+---
+
 # SnowVault v0.2.0 · Public Preview
 
 ## Moving from SimpleCrypt

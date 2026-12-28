@@ -30,6 +30,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.make_the_snow_fall.snowvault.R
 import io.github.make_the_snow_fall.snowvault.SystemFilesActivity
+import io.github.make_the_snow_fall.snowvault.diagnostics.AppLog
+import io.github.make_the_snow_fall.snowvault.updates.BuildVersion
+import io.github.make_the_snow_fall.snowvault.updates.UpdateChannel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -139,6 +145,126 @@ internal fun SystemFilesSettings() {
         if (!pinned && result != null) {
             SettingsAction(Icons.Outlined.Settings, R.string.pin_settings) {
                 openPermissions(automatic = false)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun UpdateSettings(viewModel: VeraViewModel) {
+    val context = LocalContext.current
+    val state by viewModel.updateState.collectAsState()
+    var showNotes by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(stringResource(R.string.current_version, BuildVersion.current),
+            style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.update_channel),
+            style = MaterialTheme.typography.bodyLarge)
+        UpdateChannel.entries.forEach { channel ->
+            val label = if (channel == UpdateChannel.STABLE) R.string.update_stable else R.string.update_preview
+            Row(
+                Modifier.fillMaxWidth().clickable { viewModel.setUpdateChannel(channel) }.heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(selected = state.channel == channel,
+                    onClick = { viewModel.setUpdateChannel(channel) })
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Text(stringResource(R.string.update_channel_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = { viewModel.checkForUpdates() }, enabled = !state.checking) {
+            Icon(Icons.Outlined.Refresh, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            ActionLabel(R.string.check_for_updates)
+        }
+        when {
+            state.checking -> Text(stringResource(R.string.update_checking))
+            state.failed -> Text(stringResource(R.string.update_check_failed),
+                color = MaterialTheme.colorScheme.error)
+            state.checked && state.latest == null -> Text(stringResource(R.string.update_no_release))
+            state.latest?.isNewer == true -> {
+                Text(stringResource(R.string.update_available, state.latest!!.tag),
+                    style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(state.latest!!.pageUrl)))
+                    } catch (_: ActivityNotFoundException) {
+                        Toast.makeText(context, state.latest!!.pageUrl, Toast.LENGTH_LONG).show()
+                    }
+                }) {
+                    Icon(Icons.Outlined.Download, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    ActionLabel(R.string.open_github_release)
+                }
+            }
+            state.checked -> Text(stringResource(R.string.update_up_to_date))
+        }
+        TextButton(onClick = { showNotes = true }) { ActionLabel(R.string.view_current_changelog) }
+    }
+    if (showNotes) {
+        AlertDialog(
+            onDismissRequest = { showNotes = false },
+            title = { Text(stringResource(R.string.view_current_changelog)) },
+            text = { Text(stringResource(R.string.current_release_notes),
+                Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                TextButton(onClick = { showNotes = false }) { ActionLabel(R.string.back) }
+            }
+        )
+    }
+}
+
+@Composable
+internal fun DiagnosticsSettings() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var enabled by remember { mutableStateOf(AppLog.isEnabled(context)) }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val text = AppLog.snapshot(context)
+                        context.contentResolver.openOutputStream(uri)?.use {
+                            it.write(text.toByteArray(Charsets.UTF_8))
+                        } ?: error("No output stream")
+                    }.isSuccess
+                }
+                Toast.makeText(context,
+                    if (saved) R.string.diagnostics_saved else R.string.diagnostics_failed,
+                    Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.logging_title), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.logging_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.width(8.dp))
+            Switch(checked = enabled, onCheckedChange = {
+                enabled = it
+                AppLog.setEnabled(context, it)
+            })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { export.launch("snowvault-diagnostics.txt") }, enabled = enabled) {
+                ActionLabel(R.string.export_diagnostics)
+            }
+            TextButton(onClick = {
+                AppLog.clear(context)
+                Toast.makeText(context, R.string.diagnostics_cleared, Toast.LENGTH_SHORT).show()
+            }, enabled = enabled) {
+                ActionLabel(R.string.clear_diagnostics)
             }
         }
     }

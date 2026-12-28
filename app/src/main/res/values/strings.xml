@@ -222,4 +222,26 @@
     <string name="empty_title">No local containers</string>
     <string name="usb_devices">Connected drives</string>
     <string name="more_actions">More actions</string>
+    <string name="updates_group">Updates</string>
+    <string name="current_version">Current version %1$s</string>
+    <string name="update_channel">Update channel</string>
+    <string name="update_stable">Stable releases</string>
+    <string name="update_preview">Stable and preview releases</string>
+    <string name="update_channel_hint">Automatically checks GitHub at most once a day. No account is required.</string>
+    <string name="check_for_updates">Check now</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_available">New version %1$s is available</string>
+    <string name="update_up_to_date">No newer version in this channel</string>
+    <string name="update_no_release">No releases found in this channel</string>
+    <string name="update_check_failed">Could not check GitHub. Check your connection and try again.</string>
+    <string name="open_github_release">Get update on GitHub</string>
+    <string name="view_current_changelog">Current version changelog</string>
+    <string name="current_release_notes">SnowVault 0.3.0-beta.1\n\n• Optional local diagnostic logs with export and deletion.\n• Automatic GitHub release checks for stable or preview versions.\n• View this changelog in Settings.\n• Simplified vault icon and Traditional Chinese support.\n\nPreview build. Test with backed-up volumes before relying on it.</string>
+    <string name="logging_title">Collect diagnostic logs</string>
+    <string name="logging_summary">Off by default. Stores brief operation and error types only in private app storage. No passwords, paths, or volume names are collected. Turning this off deletes stored logs.</string>
+    <string name="export_diagnostics">Export diagnostic logs</string>
+    <string name="clear_diagnostics">Delete diagnostic logs</string>
+    <string name="diagnostics_saved">Diagnostic logs exported</string>
+    <string name="diagnostics_failed">Could not export diagnostic logs</string>
+    <string name="diagnostics_cleared">Diagnostic logs deleted</string>
 </resources>

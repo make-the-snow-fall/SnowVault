@@ -355,6 +355,9 @@ private fun SettingsPage(state: UiState, viewModel: VeraViewModel, onNotices: ()
         item { HorizontalDivider() }
         item { LanguagePreferenceCard() }
         item { HorizontalDivider() }
+        item { SectionTitle(R.string.updates_group) }
+        item { UpdateSettings(viewModel) }
+        item { HorizontalDivider() }
         item { SectionTitle(R.string.storage_group) }
         item {
             SettingSwitchRow(
@@ -385,6 +388,7 @@ private fun SettingsPage(state: UiState, viewModel: VeraViewModel, onNotices: ()
             ) { advanced = !advanced }
         }
         if (advanced) {
+            item { DiagnosticsSettings() }
             item {
                 SettingSwitchRow(
                     title = stringResource(R.string.parallel_kdf_title),

@@ -16,8 +16,12 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.make_the_snow_fall.snowvault.AppLanguageManager
+import io.github.make_the_snow_fall.snowvault.diagnostics.AppLog
 import io.github.make_the_snow_fall.snowvault.R
 import io.github.make_the_snow_fall.snowvault.storage.ActiveVolumeRegistry
+import io.github.make_the_snow_fall.snowvault.updates.GitHubRelease
+import io.github.make_the_snow_fall.snowvault.updates.GitHubReleases
+import io.github.make_the_snow_fall.snowvault.updates.UpdateChannel
 import io.github.make_the_snow_fall.snowvault.usb.PartitionInfo
 import io.github.make_the_snow_fall.snowvault.usb.PartitionTable
 import io.github.make_the_snow_fall.snowvault.usb.UsbBlockDevice
@@ -111,6 +115,14 @@ data class UiState(
     val creation: CreationState? = null
 )
 
+data class UpdateUiState(
+    val channel: UpdateChannel = UpdateChannel.STABLE,
+    val latest: GitHubRelease? = null,
+    val checked: Boolean = false,
+    val checking: Boolean = false,
+    val failed: Boolean = false
+)
+
 class VeraViewModel(application: Application) : AndroidViewModel(application) {
 
     private val store = ContainerStore(application)
@@ -118,11 +130,15 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
     private var session: VeraCryptSession? = null
     private var mountedFsInfo: FsInfo? = null
     private var creationJob: Job? = null
+    private var updateJob: Job? = null
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
+    private val _updateState = MutableStateFlow(loadUpdateState())
+    val updateState: StateFlow<UpdateUiState> = _updateState.asStateFlow()
 
     init {
+        AppLog.initialize(application)
         ActiveVolumeRegistry.initialize(application)
         // A process kill can interrupt a password change before its finally block.
         synchronized(rekeyCleanup) {
@@ -140,6 +156,7 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
         applySha512Hardware()
         applyReadOnly()
         applyRootMount()
+        checkForUpdates(force = false)
     }
 
     /**
@@ -152,6 +169,7 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
 
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            AppLog.record("uncaught_exception", throwable.javaClass.simpleName)
             try {
                 if (_state.value.rootMounts.isNotEmpty()) {
                     VeraCryptNative.nativeCleanupStaleRootMounts()
@@ -162,6 +180,59 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
 
             previous?.uncaughtException(thread, throwable)
         }
+    }
+
+    fun setUpdateChannel(channel: UpdateChannel) {
+        if (_updateState.value.channel == channel) return
+        updateJob?.cancel()
+        prefs.edit().putString(PREF_UPDATE_CHANNEL, channel.name)
+            .remove(PREF_UPDATE_CHECKED_AT).remove(PREF_UPDATE_TAG)
+            .remove(PREF_UPDATE_TITLE).remove(PREF_UPDATE_URL).apply()
+        _updateState.value = UpdateUiState(channel = channel)
+        checkForUpdates(force = true)
+    }
+
+    fun checkForUpdates(force: Boolean = true) {
+        if (_updateState.value.checking) return
+        val now = System.currentTimeMillis()
+        val last = prefs.getLong(PREF_UPDATE_CHECKED_AT, 0L)
+        if (!force && last > 0 && now - last in 0 until UPDATE_INTERVAL_MS) return
+        val channel = _updateState.value.channel
+        _updateState.update { it.copy(checking = true, failed = false) }
+        updateJob = viewModelScope.launch {
+            try {
+                val latest = withContext(Dispatchers.IO) { GitHubReleases.latest(channel) }
+                if (_updateState.value.channel != channel) return@launch
+                prefs.edit().putLong(PREF_UPDATE_CHECKED_AT, System.currentTimeMillis())
+                    .putString(PREF_UPDATE_TAG, latest?.tag)
+                    .putString(PREF_UPDATE_TITLE, latest?.title)
+                    .putString(PREF_UPDATE_URL, latest?.pageUrl)
+                    .putBoolean(PREF_UPDATE_PREVIEW, latest?.prerelease ?: false)
+                    .apply()
+                _updateState.value = UpdateUiState(channel, latest, checked = true)
+                AppLog.record("update_checked")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.record("update_check_failed", e.javaClass.simpleName)
+                if (_updateState.value.channel == channel) {
+                    _updateState.update { it.copy(checking = false, failed = true) }
+                }
+            }
+        }
+    }
+
+    private fun loadUpdateState(): UpdateUiState {
+        val channel = runCatching {
+            UpdateChannel.valueOf(prefs.getString(PREF_UPDATE_CHANNEL, UpdateChannel.STABLE.name)!!)
+        }.getOrDefault(UpdateChannel.STABLE)
+        val tag = prefs.getString(PREF_UPDATE_TAG, null)
+        val url = prefs.getString(PREF_UPDATE_URL, null)
+        val release = if (tag != null && url?.startsWith(GitHubReleases.PROJECT_URL + "/releases/tag/") == true) {
+            GitHubRelease(tag, prefs.getString(PREF_UPDATE_TITLE, tag) ?: tag,
+                url, prefs.getBoolean(PREF_UPDATE_PREVIEW, false))
+        } else null
+        return UpdateUiState(channel, release, checked = prefs.getLong(PREF_UPDATE_CHECKED_AT, 0L) > 0)
     }
 
     // --- home ---------------------------------------------------------------
@@ -1612,6 +1683,7 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
             .getString(resId, *args)
 
     private fun setBusy(busy: Boolean, label: String = "") {
+        AppLog.record(if (busy) "operation_started" else "operation_finished")
         _state.update { it.copy(busy = busy, busyLabel = if (busy) label else "") }
     }
 
@@ -1623,20 +1695,23 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(message = null) }
     }
 
-    private fun describe(e: Throwable): String = when (e) {
-        is EOFException -> localized(R.string.error_incomplete_export)
-        is VcException -> when (e.code) {
-            VcException.NTFS_DRIVER_UNAVAILABLE -> localized(R.string.ntfs_driver_unavailable)
-            VcException.WRONG_PASSWORD -> localized(R.string.error_wrong_password)
-            VcException.NOT_FOUND -> localized(R.string.error_not_found)
-            VcException.ALREADY_EXISTS -> localized(R.string.error_already_exists)
-            VcException.NO_SPACE -> localized(R.string.error_no_space)
-            VcException.ABORTED -> localized(R.string.error_operation_aborted)
-            VcException.NOT_MOUNTED -> localized(R.string.error_not_mounted)
-            else -> e.message ?: localized(R.string.error_native_code, e.code)
-        }
+    private fun describe(e: Throwable): String {
+        AppLog.record("operation_error", e.javaClass.simpleName)
+        return when (e) {
+            is EOFException -> localized(R.string.error_incomplete_export)
+            is VcException -> when (e.code) {
+                VcException.NTFS_DRIVER_UNAVAILABLE -> localized(R.string.ntfs_driver_unavailable)
+                VcException.WRONG_PASSWORD -> localized(R.string.error_wrong_password)
+                VcException.NOT_FOUND -> localized(R.string.error_not_found)
+                VcException.ALREADY_EXISTS -> localized(R.string.error_already_exists)
+                VcException.NO_SPACE -> localized(R.string.error_no_space)
+                VcException.ABORTED -> localized(R.string.error_operation_aborted)
+                VcException.NOT_MOUNTED -> localized(R.string.error_not_mounted)
+                else -> e.message ?: localized(R.string.error_native_code, e.code)
+            }
 
-        else -> e.message ?: e::class.java.simpleName
+            else -> e.message ?: e::class.java.simpleName
+        }
     }
 
     override fun onCleared() {
@@ -1664,6 +1739,13 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
         private const val PREF_SHA512_HARDWARE = "sha512_hardware"
         private const val PREF_READ_ONLY = "read_only"
         private const val PREF_ROOT_MOUNT = "root_mount"
+        private const val PREF_UPDATE_CHANNEL = "update_channel"
+        private const val PREF_UPDATE_CHECKED_AT = "update_checked_at"
+        private const val PREF_UPDATE_TAG = "update_release_tag"
+        private const val PREF_UPDATE_TITLE = "update_release_title"
+        private const val PREF_UPDATE_URL = "update_release_url"
+        private const val PREF_UPDATE_PREVIEW = "update_release_preview"
+        private const val UPDATE_INTERVAL_MS = 24L * 60L * 60L * 1000L
         private val rekeyCleanup = java.util.concurrent.atomic.AtomicBoolean(false)
     }
 }

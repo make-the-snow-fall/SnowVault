@@ -22,6 +22,8 @@ SnowVault 是一款独立的 Android VeraCrypt 容器创建与浏览应用。界
 - 显示硬件加速状态；包含 ARMv8.2 SHA-512 自检与回退、可选并行 KDF，以及用户态只读设置。
 
 - 可在设置中选择跟随系统、英语、简体中文或繁体中文。
+- 可自动检查 GitHub 稳定版或预览版更新，打开新版本的 GitHub 页面，并在设置中查看当前版本更新日志。
+- 可在“高级与诊断”中开启本地日志，在设置中导出或删除。关闭收集会删除已存日志。日志只记录操作状态与异常类型，不会自动上传。
 
 ## 架构
 
@@ -78,6 +80,8 @@ Root 模式采用读写挂载，改动会直接写入原容器或设备。容器
 │       │   ├── java/io/github/make_the_snow_fall/snowvault/
 │       │   │   ├── MainActivity.kt
 │       │   │   ├── ui/              # Compose 界面、ViewModel、主题
+│       │   │   ├── diagnostics/     # 可选的本地诊断日志
+│       │   │   ├── updates/         # GitHub 版本检查
 │       │   │   ├── vc/              # 原生接口、卷会话、模型、容器存储
 │       │   │   └── usb/             # USB BOT/SCSI、块设备、分区表
 │       │   ├── cpp/                 # JNI、VeraCrypt 桥接、文件系统、Root 挂载
