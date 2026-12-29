@@ -841,7 +841,7 @@ extern "C"
 
 	JNIEXPORT jlong JNICALL Java_io_github_make_1the_1snow_1fall_snowvault_vc_VeraCryptNative_nativeCreateVolume (
 		JNIEnv *env, jclass, jstring jpath, jlong sizeBytes, jbyteArray jpassword, jint pim,
-		jstring jcipher, jstring jhash, jboolean quick)
+		jstring jcipher, jstring jhash, jboolean quick, jboolean formatFat)
 	{
 		try
 		{
@@ -865,7 +865,9 @@ extern "C"
 			options->EA = SelectCipher (cipherName);
 			options->Quick = quick;
 			options->EMVSupportEnabled = false;
-			options->Filesystem = VeraCrypt::VolumeCreationOptions::FilesystemType::FAT;
+			options->Filesystem = formatFat
+				? VeraCrypt::VolumeCreationOptions::FilesystemType::FAT
+				: VeraCrypt::VolumeCreationOptions::FilesystemType::None;
 			options->FilesystemClusterSize = 0;
 			options->SectorSize = 0;
 

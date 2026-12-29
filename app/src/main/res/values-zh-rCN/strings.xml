@@ -236,7 +236,7 @@
     <string name="update_check_failed">无法检查 GitHub，请检查网络后重试。</string>
     <string name="open_github_release">通过 GitHub 获取更新</string>
     <string name="view_current_changelog">查看当前版本更新日志</string>
-    <string name="current_release_notes">SnowVault 0.3.0-beta.1\n\n• 可选择开启本地诊断日志，并导出或删除。\n• 自动检查 GitHub 稳定版或预览版更新。\n• 可在设置中查看本版本更新日志。\n• 更新简洁的保险箱图标，增加繁体中文。\n\n这是预览版，请先在有备份的测试卷上验证。</string>
+    <string name="current_release_notes">SnowVault 0.3.1\n\n• 修复新写入的 FAT 长文件名。已有目录项不会自动重写。\n• 创建容器时可选择 FAT，或暂不格式化，之后在电脑上格式化。</string>
     <string name="logging_title">收集诊断日志</string>
     <string name="logging_summary">默认关闭。只在应用私有目录记录简短操作和错误类型，不收集密码、路径或卷名。关闭后删除已存日志。</string>
     <string name="export_diagnostics">导出诊断日志</string>
@@ -244,4 +244,9 @@
     <string name="diagnostics_saved">诊断日志已导出</string>
     <string name="diagnostics_failed">无法导出诊断日志</string>
     <string name="diagnostics_cleared">诊断日志已删除</string>
+    <string name="container_filesystem">文件系统</string>
+    <string name="container_filesystem_fat">FAT（默认）</string>
+    <string name="container_filesystem_unformatted">不格式化</string>
+    <string name="container_filesystem_unformatted_hint">在电脑上用 VeraCrypt 挂载新容器，然后格式化挂载出的卷，再添加文件。</string>
+    <string name="container_created_unformatted">已创建未格式化的容器 %1$s。请在电脑上挂载并格式化卷。</string>
 </resources>

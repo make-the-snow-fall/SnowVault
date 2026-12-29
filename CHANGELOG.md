@@ -1,3 +1,19 @@
+# SnowVault v0.3.1 · Public Preview
+
+## What's new
+
+- Fixed the FAT long filename layout for newly written entries. Windows can now resolve the full names written by SnowVault. This update does not rewrite directory entries already stored in existing containers.
+- Added a filesystem selector when creating a container. Choose FAT for immediate use or create an unformatted encrypted volume to format after mounting it on a computer.
+
+## Upgrade
+
+The Android version code increases from 2 to 3. Install the APK for your device over the previous official preview to keep your app data. Android 10 or later is required.
+
+If an older FAT container already shows incorrect names in Windows, keep a backup of the original and export any affected files from SnowVault before importing them into a new container.
+
+
+---
+
 # SnowVault v0.3.0-beta.1 · Public Preview
 
 ## Changes since v0.2.0

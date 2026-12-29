@@ -2,6 +2,8 @@ package io.github.make_the_snow_fall.snowvault.vc
 
 import java.io.Closeable
 
+enum class ContainerFilesystem { FAT, UNFORMATTED }
+
 /**
  * A volume creation running on a native worker thread.
  *
@@ -45,7 +47,8 @@ class VolumeCreation private constructor(private var handle: Long) : Closeable {
             pim: Int = 0,
             cipher: String,
             hash: String,
-            quick: Boolean = false
+            quick: Boolean = false,
+            filesystem: ContainerFilesystem = ContainerFilesystem.FAT
         ): VolumeCreation {
             val bytes = VeraCryptSession.passwordToUtf8(password)
             try {
@@ -57,7 +60,8 @@ class VolumeCreation private constructor(private var handle: Long) : Closeable {
                     pim,
                     cipher,
                     hash,
-                    quick
+                    quick,
+                    formatFat = filesystem == ContainerFilesystem.FAT
                 )
                 return VolumeCreation(handle)
             } finally {

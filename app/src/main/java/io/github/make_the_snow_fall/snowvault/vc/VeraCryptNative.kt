@@ -167,7 +167,8 @@ object VeraCryptNative {
         pim: Int,
         cipher: String,
         hash: String,
-        quick: Boolean
+        quick: Boolean,
+        formatFat: Boolean
     ): Long
 
     external fun nativeCreateProgress(handle: Long): String

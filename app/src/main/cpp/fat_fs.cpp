@@ -782,21 +782,59 @@ namespace fat
 				std::sort (pending.begin (), pending.end (),
 					[] (const Pending &a, const Pending &b) { return a.sequence > b.sequence; });
 
-				std::vector <uint16_t> chars;
-
-				for (size_t p = 0; p < pending.size (); p++)
-					chars.insert (chars.end (), pending[p].chars.begin (), pending[p].chars.end ());
-
-				for (size_t c = 0; c < chars.size (); c++)
+				auto decode = [&] (bool legacy)
 				{
-					if (chars[c] == 0x0000)
+					std::vector <uint16_t> chars;
+					for (size_t p = 0; p < pending.size (); p++)
 					{
-						chars.resize (c);
-						break;
+						const auto &part = pending[legacy ? p : pending.size () - 1 - p].chars;
+						chars.insert (chars.end (), part.begin (), part.end ());
+					}
+
+					chars.erase (std::find (chars.begin (), chars.end (), 0), chars.end ());
+					return Utf16ToUtf8 (chars);
+				};
+
+				entry.name = decode (false);
+				if (pending.size () > 1)
+				{
+					auto hasTerminator = [] (const Pending &part)
+					{
+						return std::find (part.chars.begin (), part.chars.end (), 0) != part.chars.end ();
+					};
+
+					// Older SnowVault builds stored the name chunks in physical
+					// order. In that layout the terminator is in the last slot.
+					if (hasTerminator (pending.back ()) && !hasTerminator (pending.front ()))
+						entry.name = decode (true);
+					else if (!hasTerminator (pending.front ()) && !hasTerminator (pending.back ()))
+					{
+						// A full final chunk has no terminator. Prefer the old
+						// order only if its name matches the generated 8.3 alias.
+						const std::string shortName = ShortNameFromEntry (bytes);
+						const std::string shortBase = shortName.substr (0, 8);
+						const size_t tilde = shortBase.find_last_of ('~');
+						if (tilde != std::string::npos)
+						{
+							auto matchesAlias = [&] (const std::string &name)
+							{
+								size_t dot = name.find_last_of ('.');
+								bool hasExtension = dot != std::string::npos && dot > 0 && dot + 1 < name.size ();
+								std::string base = SanitizeShortPart (hasExtension ? name.substr (0, dot) : name);
+								if (base.empty ())
+									base = "FILE";
+								std::string extension = hasExtension ? SanitizeShortPart (name.substr (dot + 1)) : "";
+								extension.resize (3, ' ');
+								return base.substr (0, tilde) == shortBase.substr (0, tilde)
+									&& extension == shortName.substr (8, 3);
+							};
+
+							std::string legacyName = decode (true);
+							if (!matchesAlias (entry.name) && matchesAlias (legacyName))
+								entry.name = legacyName;
+						}
 					}
 				}
-
-				entry.name = Utf16ToUtf8 (chars);
 				entry.firstIndex = pending[pending.size () - 1].index;
 
 				for (size_t p = 0; p < pending.size (); p++)
@@ -967,7 +1005,8 @@ namespace fat
 
 			for (int k = 0; k < 13; k++)
 			{
-				size_t index = i * 13 + (size_t) k;
+				// The first physical slot holds the last chunk (highest ordinal).
+				size_t index = (sequence - 1) * 13 + (size_t) k;
 				uint16_t value;
 
 				if (index < utf16.size ())

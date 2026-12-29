@@ -236,7 +236,7 @@
     <string name="update_check_failed">Could not check GitHub. Check your connection and try again.</string>
     <string name="open_github_release">Get update on GitHub</string>
     <string name="view_current_changelog">Current version changelog</string>
-    <string name="current_release_notes">SnowVault 0.3.0-beta.1\n\n• Optional local diagnostic logs with export and deletion.\n• Automatic GitHub release checks for stable or preview versions.\n• View this changelog in Settings.\n• Simplified vault icon and Traditional Chinese support.\n\nPreview build. Test with backed-up volumes before relying on it.</string>
+    <string name="current_release_notes">SnowVault 0.3.1\n\n• Fixed FAT long filenames for newly written entries. Existing directory entries are not rewritten.\n• Create a FAT container or leave it unformatted for desktop formatting.</string>
     <string name="logging_title">Collect diagnostic logs</string>
     <string name="logging_summary">Off by default. Stores brief operation and error types only in private app storage. No passwords, paths, or volume names are collected. Turning this off deletes stored logs.</string>
     <string name="export_diagnostics">Export diagnostic logs</string>
@@ -244,4 +244,9 @@
     <string name="diagnostics_saved">Diagnostic logs exported</string>
     <string name="diagnostics_failed">Could not export diagnostic logs</string>
     <string name="diagnostics_cleared">Diagnostic logs deleted</string>
+    <string name="container_filesystem">Filesystem</string>
+    <string name="container_filesystem_fat">FAT (default)</string>
+    <string name="container_filesystem_unformatted">Unformatted</string>
+    <string name="container_filesystem_unformatted_hint">Mount the new container with desktop VeraCrypt and format its mounted volume before adding files.</string>
+    <string name="container_created_unformatted">Created %1$s without a filesystem. Format the mounted volume on a computer.</string>
 </resources>

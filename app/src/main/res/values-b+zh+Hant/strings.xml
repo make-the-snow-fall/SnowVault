@@ -236,7 +236,7 @@
     <string name="update_check_failed">無法檢查 GitHub，請檢查網路後重試。</string>
     <string name="open_github_release">透過 GitHub 取得更新</string>
     <string name="view_current_changelog">檢視目前版本更新日誌</string>
-    <string name="current_release_notes">SnowVault 0.3.0-beta.1\n\n• 可選擇啟用本機診斷日誌，並匯出或刪除。\n• 自動檢查 GitHub 穩定版或預覽版更新。\n• 可在設定中檢視此版本的更新日誌。\n• 更新簡約的保險箱圖示，新增繁體中文。\n\n此為預覽版，請先使用有備份的測試磁碟區驗證。</string>
+    <string name="current_release_notes">SnowVault 0.3.1\n\n• 修正新寫入的 FAT 長檔名。現有目錄項目不會自動重寫。\n• 建立容器時可選擇 FAT，或暫不格式化，之後在電腦上格式化。</string>
     <string name="logging_title">收集診斷日誌</string>
     <string name="logging_summary">預設關閉。僅在應用程式私人目錄記錄簡短操作和錯誤類型，不收集密碼、路徑或磁碟區名稱。關閉後將刪除已儲存的日誌。</string>
     <string name="export_diagnostics">匯出診斷日誌</string>
@@ -244,4 +244,9 @@
     <string name="diagnostics_saved">已匯出診斷日誌</string>
     <string name="diagnostics_failed">無法匯出診斷日誌</string>
     <string name="diagnostics_cleared">已刪除診斷日誌</string>
+    <string name="container_filesystem">檔案系統</string>
+    <string name="container_filesystem_fat">FAT（預設）</string>
+    <string name="container_filesystem_unformatted">不格式化</string>
+    <string name="container_filesystem_unformatted_hint">在電腦上使用 VeraCrypt 掛載新容器，並格式化掛載後的磁碟區，再新增檔案。</string>
+    <string name="container_created_unformatted">已建立未格式化的容器 %1$s。請在電腦上掛載並格式化磁碟區。</string>
 </resources>

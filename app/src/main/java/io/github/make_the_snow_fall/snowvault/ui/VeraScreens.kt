@@ -84,6 +84,7 @@ import io.github.make_the_snow_fall.snowvault.R
 import io.github.make_the_snow_fall.snowvault.ui.theme.VeraTheme
 import io.github.make_the_snow_fall.snowvault.usb.PartitionInfo
 import io.github.make_the_snow_fall.snowvault.usb.PartitionTable
+import io.github.make_the_snow_fall.snowvault.vc.ContainerFilesystem
 import io.github.make_the_snow_fall.snowvault.vc.CreateProgress
 import io.github.make_the_snow_fall.snowvault.vc.FsEntry
 import java.io.File
@@ -265,9 +266,9 @@ private fun HomeScreen(
         CreateContainerDialog(
             state = state,
             onDismiss = { showCreate = false },
-            onCreate = { name, sizeMb, password, pim, cipher, hash, quick ->
+            onCreate = { name, sizeMb, password, pim, cipher, hash, quick, filesystem ->
                 showCreate = false
-                viewModel.createContainer(name, sizeMb, password, pim, cipher, hash, quick)
+                viewModel.createContainer(name, sizeMb, password, pim, cipher, hash, quick, filesystem)
             }
         )
     }
@@ -962,7 +963,7 @@ private fun ChangePasswordField(value: String, label: Int, onChange: (String) ->
 private fun CreateContainerDialog(
     state: UiState,
     onDismiss: () -> Unit,
-    onCreate: (String, Long, CharArray, Int, String, String, Boolean) -> Unit
+    onCreate: (String, Long, CharArray, Int, String, String, Boolean, ContainerFilesystem) -> Unit
 ) {
     var name by remember { mutableStateOf("secret.hc") }
     var sizeText by remember { mutableStateOf("64") }
@@ -971,6 +972,11 @@ private fun CreateContainerDialog(
     var revealed by remember { mutableStateOf(false) }
     var pimText by remember { mutableStateOf("") }
     var quick by remember { mutableStateOf(false) }
+    var filesystem by rememberSaveable { mutableStateOf(ContainerFilesystem.FAT) }
+    val filesystemLabels = mapOf(
+        ContainerFilesystem.FAT to stringResource(R.string.container_filesystem_fat),
+        ContainerFilesystem.UNFORMATTED to stringResource(R.string.container_filesystem_unformatted)
+    )
     var cipher by remember { mutableStateOf(state.ciphers.firstOrNull()?.name ?: "AES") }
     var hash by remember { mutableStateOf(state.hashes.firstOrNull()?.name ?: "HMAC-SHA-512") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -983,7 +989,10 @@ private fun CreateContainerDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.new_container)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -998,6 +1007,17 @@ private fun CreateContainerDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
+
+                OptionDropdown(
+                    label = stringResource(R.string.container_filesystem),
+                    options = filesystemLabels.values.toList(),
+                    selected = filesystemLabels.getValue(filesystem),
+                    onSelected = { label -> filesystem = filesystemLabels.entries.first { it.value == label }.key }
+                )
+                if (filesystem == ContainerFilesystem.UNFORMATTED) {
+                    Text(stringResource(R.string.container_filesystem_unformatted_hint),
+                        style = MaterialTheme.typography.bodySmall)
+                }
 
                 PasswordField(
                     value = password,
@@ -1064,7 +1084,8 @@ private fun CreateContainerDialog(
                             pimText.toIntOrNull() ?: 0,
                             cipher,
                             hash,
-                            quick
+                            quick,
+                            filesystem
                         )
                     }
                 }

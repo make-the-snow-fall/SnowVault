@@ -28,6 +28,7 @@ import io.github.make_the_snow_fall.snowvault.usb.UsbBlockDevice
 import io.github.make_the_snow_fall.snowvault.usb.UsbMassStorage
 import io.github.make_the_snow_fall.snowvault.vc.AccelerationInfo
 import io.github.make_the_snow_fall.snowvault.vc.CipherOption
+import io.github.make_the_snow_fall.snowvault.vc.ContainerFilesystem
 import io.github.make_the_snow_fall.snowvault.vc.ContainerStore
 import io.github.make_the_snow_fall.snowvault.vc.CreateProgress
 import io.github.make_the_snow_fall.snowvault.vc.FsEntry
@@ -1122,7 +1123,8 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
         pim: Int,
         cipher: String,
         hash: String,
-        quick: Boolean
+        quick: Boolean,
+        filesystem: ContainerFilesystem
     ) {
         if (creationJob?.isActive == true) return
 
@@ -1142,7 +1144,8 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
                         pim = pim,
                         cipher = cipher,
                         hash = hash,
-                        quick = quick
+                        quick = quick,
+                        filesystem = filesystem
                     )
                 }
 
@@ -1162,7 +1165,12 @@ class VeraViewModel(application: Application) : AndroidViewModel(application) {
                     withContext(Dispatchers.IO) { creation.await() }
 
                     refresh()
-                    setMessage(localized(R.string.container_created, target.name))
+                    val message = if (filesystem == ContainerFilesystem.UNFORMATTED) {
+                        R.string.container_created_unformatted
+                    } else {
+                        R.string.container_created
+                    }
+                    setMessage(localized(message, target.name))
                 } finally {
                     withContext(Dispatchers.IO) { creation.close() }
                 }
